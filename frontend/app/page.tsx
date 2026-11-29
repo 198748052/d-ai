@@ -8,9 +8,6 @@ import { copyText } from "@/lib/clipboard";
 import { useAuth } from "@/components/AuthContext";
 import type {
   AuditResult,
-  ClarifyQuestion,
-  ClarifyResponse,
-  ContentFact,
   ContentReport,
   JobDetail,
   PPLIssue,
@@ -102,11 +99,6 @@ function WorkspaceContent() {
   const [copyFallback, setCopyFallback] = useState(false);
   const [jobDbId, setJobDbId] = useState<number | null>(null);
   const [draftSavedAt, setDraftSavedAt] = useState("");
-  const [clarifyQuestions, setClarifyQuestions] = useState<ClarifyQuestion[]>([]);
-  const [clarifyAnswers, setClarifyAnswers] = useState<Record<string, string>>({});
-  const [contentFacts, setContentFacts] = useState<ContentFact[]>([]);
-  const [clarifyLoading, setClarifyLoading] = useState(false);
-  const [showClarify, setShowClarify] = useState(false);
   const [contentReport, setContentReport] = useState<ContentReport | null>(null);
   const [structureChanges, setStructureChanges] = useState<string[]>([]);
   const [rewriteGranularity, setRewriteGranularity] = useState<"hybrid" | "document">(
@@ -248,54 +240,6 @@ function WorkspaceContent() {
     return { empty, abnormal, other };
   }, [warnings]);
 
-  const handleClarify = useCallback(async () => {
-    if (!user) {
-      router.push("/login");
-      return;
-    }
-    if (!text.trim()) {
-      setError("请先粘贴需要改写的文章");
-      return;
-    }
-    setClarifyLoading(true);
-    setError("");
-    try {
-      const result = await apiSend<ClarifyResponse>(
-        "/api/rewrite/clarify",
-        "POST",
-        { text }
-      );
-      setClarifyQuestions(result.questions);
-      setClarifyAnswers({});
-      setShowClarify(true);
-      if (!result.questions.length) {
-        setError("没有扫描到明显的内容缺口，可以直接开始改写");
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "扫描内容缺口失败");
-    } finally {
-      setClarifyLoading(false);
-    }
-  }, [text, user, router]);
-
-  const handleApplyFacts = useCallback(() => {
-    const facts: ContentFact[] = [];
-    for (const question of clarifyQuestions) {
-      const value = (clarifyAnswers[question.id] ?? "").trim();
-      if (!value) continue;
-      facts.push({
-        kind: question.kind as ContentFact["kind"],
-        text: value,
-        anchor: `第${question.paragraph}段`,
-      });
-    }
-    setContentFacts(facts);
-    setShowClarify(false);
-    if (!facts.length) {
-      setError("还没有填写任何补充内容");
-    }
-  }, [clarifyQuestions, clarifyAnswers]);
-
   const handleRewriteSentence = useCallback(
     async (key: string, sentence: string) => {
       setSentenceBusy(key);
@@ -351,7 +295,6 @@ function WorkspaceContent() {
         text,
         mode: "hybrid",
         preset_id: preset?.id,
-        content_facts: contentFacts,
         candidate_count: 1,
         deep_rewrite: false,
         structure_mode: "preserve",
@@ -408,7 +351,7 @@ function WorkspaceContent() {
       setJobDbId(null);
       await refresh();
     }
-  }, [text, preset, user, router, contentFacts, rewriteGranularity, rewriteHeadings, refresh]);
+  }, [text, preset, user, router, rewriteGranularity, rewriteHeadings, refresh]);
 
   const handleCancel = useCallback(async () => {
     if (!jobDbId) return;
@@ -559,7 +502,7 @@ function WorkspaceContent() {
               className="h-64 w-full resize-y rounded-lg border border-ink-200 bg-ink-50/40 p-3 text-sm leading-7 text-ink-800 outline-none transition focus:border-accent-500 focus:bg-white focus:ring-2 focus:ring-accent-100"
             />
             <div className="mt-3 rounded-lg border border-accent-100 bg-accent-50/50 px-3 py-2 text-xs leading-5 text-accent-700">
-              学术模式：口语化已关闭。流程为「内容缺口扫描 → 规则库删除/替换 → 全文逐段 LLM 改写 → 覆盖率补写 → 复检与结构复核 → 特征审计」。
+              学术模式：口语化已关闭。流程为「规则库删除/替换 → 全文逐段 LLM 改写 → 覆盖率补写 → 复检与结构复核 → 特征审计」。
             </div>
           </div>
 
@@ -608,21 +551,6 @@ function WorkspaceContent() {
                   <span className="ml-1 text-ink-400">（默认只改正文）</span>
                 </span>
               </label>
-
-              <div className="rounded-lg border border-ink-100 bg-white px-3 py-2 text-xs text-ink-500">
-                <div className="flex items-center justify-between gap-2">
-                  <span>补充事实</span>
-                  <span className="font-medium text-ink-800">{contentFacts.length} 条</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleClarify}
-                  disabled={running || clarifyLoading}
-                  className="mt-2 w-full rounded-lg border border-accent-200 px-3 py-1.5 text-xs text-accent-700 hover:bg-accent-50 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {clarifyLoading ? "扫描中…" : "扫描内容缺口"}
-                </button>
-              </div>
 
               <button
                 type="button"
@@ -676,66 +604,6 @@ function WorkspaceContent() {
             </div>
           </aside>
           </div>
-        </section>
-      )}
-
-      {viewJobId === null && showClarify && (
-        <section className="rounded-xl border border-accent-200 bg-white p-5 shadow-card">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-semibold text-ink-900">补充具体内容（选填）</h2>
-              <p className="mt-1 text-xs text-ink-500">
-                只填写你确认过的真实信息。数字、样本量、引用、失败案例会原样写入，模型不会自行编造。不填也可以直接开始改写。
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowClarify(false)}
-              className="text-xs text-ink-400 hover:text-ink-700"
-            >
-              关闭
-            </button>
-          </div>
-          {clarifyQuestions.length === 0 ? (
-            <p className="mt-3 text-sm text-ink-500">没有扫描到明显的内容缺口。</p>
-          ) : (
-            <div className="mt-3 space-y-3">
-              {clarifyQuestions.map((question) => (
-                <div key={question.id} className="rounded-lg border border-ink-200 p-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-ink-100 px-2 py-0.5 text-xs text-ink-600">
-                      第 {question.paragraph} 段 · {question.kind}
-                    </span>
-                    <span className="text-xs text-ink-400">命中：{question.claim}</span>
-                  </div>
-                  <p className="mt-1.5 text-sm text-ink-800">{question.question}</p>
-                  <textarea
-                    value={clarifyAnswers[question.id] ?? ""}
-                    onChange={(e) =>
-                      setClarifyAnswers((prev) => ({
-                        ...prev,
-                        [question.id]: e.target.value,
-                      }))
-                    }
-                    placeholder={`例如：${question.suggestions.join("、")}`}
-                    className="mt-2 h-20 w-full resize-y rounded-lg border border-ink-200 bg-ink-50/40 p-2 text-sm leading-6 text-ink-800 outline-none focus:border-accent-500 focus:bg-white"
-                  />
-                </div>
-              ))}
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleApplyFacts}
-                  className="rounded-lg bg-accent-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-700"
-                >
-                  保存补充内容
-                </button>
-                <span className="text-xs text-ink-400">
-                  没填的问题会跳过，原文保持原有概括程度。
-                </span>
-              </div>
-            </div>
-          )}
         </section>
       )}
 

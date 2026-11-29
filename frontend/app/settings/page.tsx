@@ -19,9 +19,8 @@ const ADMIN_ENTRIES: Entry[] = [
   { href: "/admin", label: "运营后台", desc: "用户、额度、错误与在线更新", icon: "shield" },
   { href: "/features", label: "规则库", desc: "规则维护与规则健康检查", icon: "list" },
   { href: "/mining", label: "规则挖掘", desc: "从高 AI / 低 AI 样本挖掘候选规则", icon: "list" },
-  { href: "/detector", label: "检测器反馈", desc: "录入真实检测结果并校准代理指标", icon: "list" },
-  { href: "/presets", label: "改写预设", desc: "查看学术论文预设参数", icon: "sliders" },
-  { href: "/settings/llm", label: "LLM 设置", desc: "网关、模型、本地困惑度模型与避雷库", icon: "gear" },
+  { href: "/settings/lessons", label: "避雷库", desc: "AI 高频词语、搭配和连词管理", icon: "list" },
+  { href: "/settings/llm", label: "LLM 设置", desc: "网关、模型与本地困惑度模型", icon: "gear" },
 ];
 
 const ABOUT_ENTRIES: Entry[] = [

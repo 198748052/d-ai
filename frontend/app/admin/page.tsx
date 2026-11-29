@@ -170,14 +170,17 @@ export default function AdminPage() {
       <section className="rounded-xl border border-ink-200 bg-white p-5 shadow-card">
         <h1 className="text-lg font-semibold tracking-tight text-ink-900">运营后台</h1>
         <p className="mt-1 text-sm text-ink-500">
-          调整用户额度、生成兑换码。改写预设、规则库与 LLM 配置在对应页面维护。
+          调整用户额度、生成兑换码。规则库、避雷库与 LLM 配置在对应页面维护。
         </p>
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
-          <Link href="/presets" className="rounded-md bg-ink-100 px-2 py-1 text-ink-700 hover:bg-ink-200">
-            改写预设
-          </Link>
           <Link href="/features" className="rounded-md bg-ink-100 px-2 py-1 text-ink-700 hover:bg-ink-200">
             规则库
+          </Link>
+          <Link
+            href="/settings/lessons"
+            className="rounded-md bg-ink-100 px-2 py-1 text-ink-700 hover:bg-ink-200"
+          >
+            避雷库
           </Link>
           <Link
             href="/settings/llm"

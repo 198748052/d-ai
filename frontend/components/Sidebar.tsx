@@ -26,8 +26,6 @@ const SETTINGS_ROUTES = [
   "/admin",
   "/features",
   "/mining",
-  "/detector",
-  "/presets",
   "/privacy",
   "/terms",
 ];
