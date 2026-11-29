@@ -101,9 +101,6 @@ function WorkspaceContent() {
   const [draftSavedAt, setDraftSavedAt] = useState("");
   const [contentReport, setContentReport] = useState<ContentReport | null>(null);
   const [structureChanges, setStructureChanges] = useState<string[]>([]);
-  const [rewriteGranularity, setRewriteGranularity] = useState<"hybrid" | "document">(
-    "hybrid"
-  );
   const [rewriteHeadings, setRewriteHeadings] = useState(false);
   const [sentenceResults, setSentenceResults] = useState<
     Record<string, SentenceRewriteResult>
@@ -298,7 +295,7 @@ function WorkspaceContent() {
         candidate_count: 1,
         deep_rewrite: false,
         structure_mode: "preserve",
-        rewrite_granularity: rewriteGranularity,
+        rewrite_granularity: "hybrid",
         rewrite_headings: rewriteHeadings,
       });
       setTotal(jobTotal);
@@ -351,7 +348,7 @@ function WorkspaceContent() {
       setJobDbId(null);
       await refresh();
     }
-  }, [text, preset, user, router, rewriteGranularity, rewriteHeadings, refresh]);
+  }, [text, preset, user, router, rewriteHeadings, refresh]);
 
   const handleCancel = useCallback(async () => {
     if (!jobDbId) return;
@@ -514,31 +511,10 @@ function WorkspaceContent() {
               </span>
             </div>
             <p className="mt-1 text-xs leading-5 text-ink-500">
-              单候选、保留段落、关闭深度改写。调整粒度和标题策略后直接开始。
+              单候选、保留段落、关闭深度改写。调整标题策略后直接开始。
             </p>
 
             <div className="mt-3 space-y-3">
-              <label className="block text-xs font-medium text-ink-600">
-                改写粒度
-                <select
-                  value={rewriteGranularity}
-                  onChange={(e) =>
-                    setRewriteGranularity(
-                      e.target.value === "document" ? "document" : "hybrid"
-                    )
-                  }
-                  className="mt-1 w-full rounded-lg border border-ink-200 bg-white px-2 py-1.5 text-sm outline-none focus:border-accent-500"
-                >
-                  <option value="hybrid">混合（句 + 段，默认）</option>
-                  <option value="document">文档级</option>
-                </select>
-              </label>
-              {rewriteGranularity === "document" && (
-                <p className="text-[11px] leading-5 text-ink-400">
-                  文档级适合 8000 字以内；段落数不一致时会自动回退混合模式。
-                </p>
-              )}
-
               <label className="flex items-start gap-2 text-xs text-ink-600">
                 <input
                   type="checkbox"

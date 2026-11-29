@@ -235,7 +235,7 @@ export default function DashboardPage() {
           <h2 className="text-sm font-semibold text-ink-900">使用流程</h2>
           <ol className="mt-3 space-y-3 text-sm text-ink-600">
             {[
-              ["粘贴文本", "在工作台粘贴论文正文，按需调整改写粒度和标题策略。"],
+              ["粘贴文本", "在工作台粘贴论文正文，按需调整标题改写策略。"],
               ["全文改写", "规则库先清理表层特征，LLM 再逐段逐句重写，覆盖率低于 95% 自动补写。"],
               ["检查结果", "查看覆盖率、句子级规则命中和审计分，必要时对单句重写。"],
               ["导出保存", "复制全文或导出 txt / md / docx。"],
