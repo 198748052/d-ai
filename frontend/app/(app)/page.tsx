@@ -107,6 +107,8 @@ function WorkspaceContent() {
   const [viewJobId, setViewJobId] = useState<number | null>(null);
   const [viewJob, setViewJob] = useState<JobDetail | null>(null);
   const [viewLoading, setViewLoading] = useState(false);
+  const [secondPassBusy, setSecondPassBusy] = useState(false);
+  const [confirmSecondPass, setConfirmSecondPass] = useState(false);
 
   useEffect(() => {
     if (!text || viewJobId !== null) return;
@@ -134,9 +136,12 @@ function WorkspaceContent() {
   useEffect(() => {
     const id = jobParam ? Number(jobParam) : Number.NaN;
     if (Number.isFinite(id) && id > 0) {
+      setConfirmSecondPass(false);
+      setViewJob(null);
       setViewJobId(id);
       return;
     }
+    setConfirmSecondPass(false);
     setViewJobId(null);
     setViewJob(null);
     setParagraphs([]);
@@ -361,6 +366,25 @@ function WorkspaceContent() {
     }
   }, [jobDbId, refresh]);
 
+  const handleSecondPass = useCallback(async () => {
+    if (!viewJobId || secondPassBusy) return;
+    setSecondPassBusy(true);
+    setError("");
+    try {
+      const result = await apiSend<{ job_id: string; db_id: number; total: number }>(
+        `/api/jobs/${viewJobId}/second-pass`,
+        "POST"
+      );
+      setConfirmSecondPass(false);
+      await refresh();
+      router.push(`/?job=${result.db_id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "再次降 AI 失败");
+    } finally {
+      setSecondPassBusy(false);
+    }
+  }, [viewJobId, secondPassBusy, refresh, router]);
+
   const handleCopy = useCallback(async () => {
     if (!rewrittenText) {
       setError("还没有可复制的内容");
@@ -420,6 +444,11 @@ function WorkspaceContent() {
                 <span className="rounded-full bg-ink-100 px-2 py-0.5 text-ink-600">
                   {JOB_STATUS_LABEL[viewJob?.status ?? ""] ?? viewJob?.status ?? "加载中"}
                 </span>
+                {viewJob?.parent_job_id && (
+                  <span className="rounded-full bg-accent-50 px-2 py-0.5 text-accent-700">
+                    二次改写
+                  </span>
+                )}
                 {viewJob && <span>创建 {formatTime(viewJob.created_at)}</span>}
                 {viewJob && <span>更新 {formatTime(viewJob.updated_at)}</span>}
                 {viewJob?.progress_total ? (
@@ -433,7 +462,59 @@ function WorkspaceContent() {
                 这是历史改写任务的完整详情，布局与改写完成后的结果页一致。
               </p>
             </div>
+            <div className="flex flex-col items-stretch gap-2 sm:items-end">
+              {viewJob?.can_second_pass &&
+                (confirmSecondPass ? (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSecondPass}
+                      disabled={secondPassBusy}
+                      className="rounded-lg bg-accent-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-700 disabled:opacity-60"
+                    >
+                      {secondPassBusy ? "提交中…" : "确认再次降 AI"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmSecondPass(false)}
+                      disabled={secondPassBusy}
+                      className="rounded-lg border border-ink-200 px-3 py-2 text-sm text-ink-600 hover:bg-ink-50 disabled:opacity-60"
+                    >
+                      取消
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmSecondPass(true)}
+                    className="rounded-lg bg-accent-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-700"
+                  >
+                    再次降 AI
+                  </button>
+                ))}
+              {viewJob?.second_pass_job_id && (
+                <Link
+                  href={`/?job=${viewJob.second_pass_job_id}`}
+                  className="rounded-lg border border-ink-200 px-3 py-2 text-center text-sm text-ink-600 hover:bg-ink-50"
+                >
+                  查看二次改写
+                </Link>
+              )}
+              {viewJob?.parent_job_id && (
+                <Link
+                  href={`/?job=${viewJob.parent_job_id}`}
+                  className="rounded-lg border border-ink-200 px-3 py-2 text-center text-sm text-ink-600 hover:bg-ink-50"
+                >
+                  查看原始任务
+                </Link>
+              )}
+            </div>
           </div>
+          {confirmSecondPass && (
+            <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+              将使用本次改写结果再降一次 AI，每个任务仅限一次机会，并按结果字数扣费。
+            </p>
+          )}
           {viewJob?.error && (
             <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
               {viewJob.error}

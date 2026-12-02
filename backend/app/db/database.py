@@ -44,6 +44,7 @@ def _migrate() -> None:
             ("progress_completed", "INTEGER DEFAULT 0"),
             ("user_id", "INTEGER"),
             ("charged_chars", "INTEGER DEFAULT 0"),
+            ("parent_job_id", "INTEGER"),
         ]:
             if column not in job_columns:
                 conn.exec_driver_sql(f"ALTER TABLE rewritejob ADD COLUMN {column} {ddl}")

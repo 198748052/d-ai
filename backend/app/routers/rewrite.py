@@ -295,6 +295,20 @@ def _update_job_db(db_id: int | None, **fields) -> None:
         pass
 
 
+def _second_pass_state(row: RewriteJob, child: RewriteJob | None) -> dict:
+    can = (
+        row.status == "done"
+        and bool((row.rewritten or "").strip())
+        and row.parent_job_id is None
+        and child is None
+    )
+    return {
+        "parent_job_id": row.parent_job_id,
+        "second_pass_job_id": child.id if child is not None else None,
+        "can_second_pass": can,
+    }
+
+
 @router.get("/jobs")
 def list_jobs(
     limit: int = 30,
@@ -318,6 +332,7 @@ def list_jobs(
             "progress_total": row.progress_total,
             "progress_completed": row.progress_completed,
             "error": row.error,
+            "parent_job_id": row.parent_job_id,
         }
         for row in rows
     ]
@@ -338,6 +353,14 @@ def get_job_detail(
             result = json.loads(row.result_json)
         except json.JSONDecodeError:
             result = None
+    child = session.exec(
+        select(RewriteJob)
+        .where(RewriteJob.parent_job_id == row.id)
+        .order_by(RewriteJob.id.desc())
+    ).first()
+    state = _second_pass_state(row, child)
+    if row.user_id != user.id:
+        state["can_second_pass"] = False
     return {
         "id": row.id,
         "created_at": row.created_at.isoformat(),
@@ -352,6 +375,7 @@ def get_job_detail(
         "progress_completed": row.progress_completed,
         "error": row.error,
         "result": result,
+        **state,
     }
 
 
@@ -500,11 +524,11 @@ async def _run_job(job, req: RewriteRequest, ctx, rules, llm) -> None:
             _refund(job.user_id, job.charged, "改写失败退款")
 
 
-@router.post("/rewrite/jobs")
-async def create_rewrite_job(
+async def _create_rewrite_job(
     req: RewriteRequest,
-    user: User = Depends(require_user),
-    session: Session = Depends(get_session),
+    user: User,
+    session: Session,
+    parent_job_id: int | None = None,
 ):
     ctx, rules, llm = _resolve(session, req)
     paragraphs = split_paragraphs(req.text)
@@ -514,6 +538,7 @@ async def create_rewrite_job(
 
     db_job = RewriteJob(
         user_id=user.id,
+        parent_job_id=parent_job_id,
         status="running",
         mode=ctx.mode,
         style=ctx.style,
@@ -533,7 +558,55 @@ async def create_rewrite_job(
     job.user_id = user.id
     job.charged = charged
     job.task = asyncio.create_task(_run_job(job, req, ctx, rules, llm))
-    return {"job_id": job.id, "db_id": db_job.id, "total": job.total}
+    return {
+        "job_id": job.id,
+        "db_id": db_job.id,
+        "total": job.total,
+        "parent_job_id": parent_job_id,
+    }
+
+
+@router.post("/rewrite/jobs")
+async def create_rewrite_job(
+    req: RewriteRequest,
+    user: User = Depends(require_user),
+    session: Session = Depends(get_session),
+):
+    return await _create_rewrite_job(req, user, session)
+
+
+@router.post("/jobs/{job_id}/second-pass")
+async def second_pass_job(
+    job_id: int,
+    user: User = Depends(require_user),
+    session: Session = Depends(get_session),
+):
+    row = session.get(RewriteJob, job_id)
+    if row is None or row.user_id != user.id:
+        raise HTTPException(status_code=404, detail="任务不存在")
+    child = session.exec(
+        select(RewriteJob).where(RewriteJob.parent_job_id == row.id)
+    ).first()
+    if child is not None:
+        raise HTTPException(status_code=409, detail="该任务已经使用过再次降 AI 机会")
+    if row.parent_job_id is not None:
+        raise HTTPException(status_code=400, detail="二次改写结果不能再次降 AI")
+    if row.status != "done":
+        raise HTTPException(status_code=400, detail="任务尚未完成，暂不能再次降 AI")
+    text = (row.rewritten or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="任务没有可再次改写的结果")
+    if len(text) > MAX_INPUT_CHARS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"结果文本过长，单次上限 {MAX_INPUT_CHARS} 字",
+        )
+    return await _create_rewrite_job(
+        RewriteRequest(text=text),
+        user,
+        session,
+        parent_job_id=row.id,
+    )
 
 
 @router.get("/rewrite/jobs/{job_id}")

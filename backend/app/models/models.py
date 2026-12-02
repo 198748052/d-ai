@@ -155,6 +155,7 @@ class Preset(SQLModel, table=True):
 class RewriteJob(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     user_id: Optional[int] = Field(default=None, index=True)
+    parent_job_id: Optional[int] = Field(default=None, index=True)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     mode: str = "hybrid"

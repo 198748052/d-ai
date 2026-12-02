@@ -218,6 +218,11 @@ export default function HistoryPage() {
                   <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClass(job.status)}`}>
                     {STATUS_LABEL[job.status] ?? job.status}
                   </span>
+                  {job.parent_job_id && (
+                    <span className="rounded-full bg-accent-50 px-2 py-0.5 text-xs font-medium text-accent-700">
+                      二次
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="text-xs text-ink-400">{formatTime(job.created_at)}</span>

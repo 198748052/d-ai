@@ -438,6 +438,7 @@ export interface JobSummary {
   progress_total: number;
   progress_completed: number;
   error: string;
+  parent_job_id?: number | null;
 }
 
 export interface JobResult {
@@ -456,4 +457,6 @@ export interface JobDetail extends JobSummary {
   original: string;
   rewritten: string;
   result: JobResult | null;
+  second_pass_job_id?: number | null;
+  can_second_pass?: boolean;
 }
