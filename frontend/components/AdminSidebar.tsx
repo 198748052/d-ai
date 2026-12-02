@@ -10,6 +10,7 @@ type AdminItem = { href: string; label: string; icon: IconName };
 
 const ADMIN_ITEMS: AdminItem[] = [
   { href: "/admin", label: "运营后台", icon: "shield" },
+  { href: "/admin/users", label: "用户管理", icon: "wallet" },
   { href: "/admin/features", label: "规则库", icon: "list" },
   { href: "/admin/mining", label: "规则挖掘", icon: "list" },
   { href: "/admin/lessons", label: "避雷库", icon: "list" },
