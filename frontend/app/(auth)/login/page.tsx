@@ -25,6 +25,14 @@ export default function LoginPage() {
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [nextPath, setNextPath] = useState("");
+
+  useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get("next") || "";
+    if (next.startsWith("/") && !next.startsWith("//")) {
+      setNextPath(next);
+    }
+  }, []);
 
   useEffect(() => {
     if (countdown <= 0) return;
@@ -76,7 +84,7 @@ export default function LoginPage() {
       if (mode === "login") {
         const profile = await apiSend<User>("/api/auth/login", "POST", { email, password });
         await refresh();
-        router.push(profile.is_admin ? "/admin" : "/dashboard");
+        router.push(nextPath || (profile.is_admin ? "/admin" : "/dashboard"));
         return;
       }
       if (mode === "register") {
@@ -91,8 +99,10 @@ export default function LoginPage() {
           nickname,
           agreed_terms: agreed,
         });
-        await refresh();
-        router.push("/dashboard");
+        setMode("login");
+        setPassword("");
+        setCode("");
+        setMessage("注册成功，请使用新密码登录");
         return;
       }
       await apiSend<{ ok: boolean }>("/api/auth/reset-password", "POST", {
@@ -113,14 +123,34 @@ export default function LoginPage() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="mb-4 flex items-center gap-2.5 px-1">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-900 text-sm font-semibold text-white">
-          改
-        </span>
-        <div>
-          <div className="text-sm font-semibold text-ink-900">降 AI 味改写平台</div>
-          <div className="text-[11px] text-ink-400">学术论文改写</div>
+      <div className="mb-4 flex items-center justify-between gap-3 px-1">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-900 text-sm font-semibold text-white">
+            改
+          </span>
+          <div>
+            <div className="text-sm font-semibold text-ink-900">降 AI 味改写平台</div>
+            <div className="text-[11px] text-ink-400">学术论文改写</div>
+          </div>
         </div>
+        <Link
+          href={nextPath || "/"}
+          className="inline-flex items-center gap-1 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-xs text-ink-600 hover:bg-ink-50"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+          返回
+        </Link>
       </div>
       <section className="rounded-xl border border-ink-200 bg-white p-6 shadow-card">
         <div className="mb-5 flex rounded-lg bg-ink-100 p-1 text-sm">

@@ -26,7 +26,7 @@ export default function AdminLayout({
           <p className="text-sm text-ink-200">管理端仅管理员可访问。</p>
           <div className="mt-4 flex justify-center gap-3">
             <Link
-              href="/login"
+              href="/login?next=%2Fadmin"
               className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-ink-900 hover:bg-ink-100"
             >
               管理员登录

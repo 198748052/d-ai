@@ -122,7 +122,7 @@ export default function DashboardPage() {
               <>
                 <div className="text-xs text-ink-500">未登录</div>
                 <Link
-                  href="/login"
+                  href="/login?next=%2Fdashboard"
                   className="mt-2 inline-block rounded-lg bg-accent-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-accent-700"
                 >
                   登录 / 注册

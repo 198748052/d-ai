@@ -397,7 +397,22 @@ function WorkspaceContent() {
         <section className="rounded-xl border border-ink-200 bg-white p-5 shadow-card">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <Link href="/history" className="text-xs text-accent-700 hover:underline">
+              <Link
+                href="/history"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-3 py-1.5 text-sm font-medium text-ink-700 transition hover:bg-ink-50"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
                 返回任务记录
               </Link>
               <h1 className="mt-2 text-xl font-semibold tracking-tight text-ink-900">
@@ -572,7 +587,7 @@ function WorkspaceContent() {
                     字 · 余额 <strong className="text-ink-800">{user.credits}</strong> 字
                   </>
                 ) : (
-                  <Link href="/login" className="text-accent-700 hover:underline">
+                  <Link href="/login?next=%2F" className="text-accent-700 hover:underline">
                     登录后可提交改写
                   </Link>
                 )}
@@ -1078,6 +1093,29 @@ function WorkspaceContent() {
           </article>
         ))}
       </section>
+
+      {viewJobId !== null && (
+        <div className="flex justify-center pb-2">
+          <Link
+            href="/history"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-50"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            返回任务记录
+          </Link>
+        </div>
+      )}
 
       {copyFallback && (
         <div

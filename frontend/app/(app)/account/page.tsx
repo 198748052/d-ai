@@ -95,7 +95,7 @@ export default function AccountPage() {
       <div className="mx-auto max-w-md rounded-xl border border-ink-200 bg-white p-6 text-center shadow-card">
         <p className="text-sm text-ink-600">登录后可以查看额度与充值记录。</p>
         <Link
-          href="/login"
+          href="/login?next=%2Faccount"
           className="mt-4 inline-block rounded-lg bg-accent-600 px-4 py-2 text-sm font-medium text-white hover:bg-accent-700"
         >
           去登录

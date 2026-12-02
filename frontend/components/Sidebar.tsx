@@ -177,7 +177,7 @@ export default function Sidebar() {
         </>
       ) : (
         <Link
-          href="/login"
+          href={`/login?next=${encodeURIComponent(pathname)}`}
           className={
             compact
               ? "flex items-center justify-center rounded-lg bg-accent-600 px-2 py-2 text-white"

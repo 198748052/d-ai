@@ -149,8 +149,6 @@ async def send_verification_code(
 @router.post("/register")
 def register(
     payload: RegisterIn,
-    request: Request,
-    response: Response,
     session: Session = Depends(get_session),
 ):
     email = payload.email.strip().lower()
@@ -184,7 +182,6 @@ def register(
     grant(session, user, FREE_SIGNUP_CREDITS, "注册赠送")
     session.commit()
     session.refresh(user)
-    _start_session(session, user, response, request)
     return _profile(user)
 
 
