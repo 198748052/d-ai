@@ -520,7 +520,7 @@ function WorkspaceContent() {
                 }
               }}
               placeholder="把需要改写的论文段落粘贴到这里，段落之间用空行分隔。"
-              className="h-64 w-full resize-y rounded-lg border border-ink-200 bg-ink-50/40 p-3 text-sm leading-7 text-ink-800 outline-none transition focus:border-accent-500 focus:bg-white focus:ring-2 focus:ring-accent-100"
+              className="h-56 w-full resize-y rounded-lg border border-ink-200 bg-ink-50/40 p-3 text-sm leading-7 text-ink-800 outline-none transition focus:border-accent-500 focus:bg-white focus:ring-2 focus:ring-accent-100 sm:h-64"
             />
             <div className="mt-3 rounded-lg border border-accent-100 bg-accent-50/50 px-3 py-2 text-xs leading-5 text-accent-700">
               学术模式：口语化已关闭。流程为「规则库删除/替换 → 全文逐段 LLM 改写 → 覆盖率补写 → 复检与结构复核 → 特征审计」。
@@ -556,7 +556,7 @@ function WorkspaceContent() {
                 type="button"
                 onClick={handleRewrite}
                 disabled={running || authLoading}
-                className="w-full rounded-lg bg-accent-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-lg bg-accent-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {running ? "改写中…" : "开始改写"}
               </button>
@@ -564,7 +564,7 @@ function WorkspaceContent() {
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="w-full rounded-lg border border-ink-200 px-3 py-1.5 text-xs text-ink-600 hover:bg-ink-50"
+                  className="w-full rounded-lg border border-ink-200 px-3 py-2 text-xs text-ink-600 hover:bg-ink-50"
                 >
                   取消任务
                 </button>
@@ -1071,7 +1071,7 @@ function WorkspaceContent() {
                             type="button"
                             onClick={() => handleRewriteSentence(key, risk.text)}
                             disabled={busy}
-                            className="rounded-md border border-ink-200 px-2 py-0.5 text-[11px] text-ink-600 hover:bg-ink-50 disabled:opacity-60"
+                            className="rounded-md border border-ink-200 px-2.5 py-1 text-[11px] text-ink-600 hover:bg-ink-50 disabled:opacity-60"
                           >
                             {busy ? "重写中…" : "重写这句"}
                           </button>

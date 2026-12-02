@@ -188,7 +188,7 @@ export default function Sidebar() {
   );
 
   const brand = (compact: boolean) => (
-    <Link href="/" className="flex items-center gap-2 px-1">
+    <Link href="/" className="flex min-w-0 items-center gap-2 px-1">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-sm font-semibold text-white">
         改
       </span>

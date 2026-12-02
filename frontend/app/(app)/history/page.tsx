@@ -212,24 +212,24 @@ export default function HistoryPage() {
               className="cursor-pointer rounded-xl border border-ink-200 bg-white p-4 shadow-card transition hover:border-accent-300"
               onClick={() => openJob(job.id)}
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-ink-900">#{job.id}</span>
                   <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClass(job.status)}`}>
                     {STATUS_LABEL[job.status] ?? job.status}
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="text-xs text-ink-400">{formatTime(job.created_at)}</span>
                   <span className="text-xs text-accent-600">查看详情</span>
                 </div>
               </div>
               <p className="mt-2 line-clamp-2 text-xs text-ink-500">{job.original_preview}</p>
-              <div className="mt-3 flex items-center justify-between gap-2 text-xs text-ink-400">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-ink-400">
                 <span>
                   {job.progress_completed}/{job.progress_total || "-"} 段
                 </span>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {job.status === "running" && (
                     <button
                       type="button"
@@ -237,7 +237,7 @@ export default function HistoryPage() {
                         event.stopPropagation();
                         handlePause(job.id);
                       }}
-                      className="text-sky-600 hover:underline"
+                      className="px-1 py-1 text-sky-600 hover:underline"
                     >
                       暂停
                     </button>
@@ -249,7 +249,7 @@ export default function HistoryPage() {
                         event.stopPropagation();
                         handleResume(job.id);
                       }}
-                      className="text-emerald-600 hover:underline"
+                      className="px-1 py-1 text-emerald-600 hover:underline"
                     >
                       继续
                     </button>
@@ -262,7 +262,7 @@ export default function HistoryPage() {
                         handleCancel(job.id);
                       }}
                       disabled={busy}
-                      className="text-red-500 hover:underline disabled:opacity-60"
+                      className="px-1 py-1 text-red-500 hover:underline disabled:opacity-60"
                     >
                       取消
                     </button>
@@ -274,7 +274,7 @@ export default function HistoryPage() {
                       handleRerun(job.id);
                     }}
                     disabled={busy}
-                    className="text-accent-600 hover:underline disabled:opacity-60"
+                    className="px-1 py-1 text-accent-600 hover:underline disabled:opacity-60"
                   >
                     重新执行
                   </button>
