@@ -13,7 +13,7 @@ from ..core.config import (
     PATTERN_DIR,
 )
 from ..core.security import hash_password
-from ..models.models import FeatureRule, LLMSetting, Preset, User
+from ..models.models import FeatureRule, LLMSetting, Preset, RewriteLesson, User
 
 DEFAULT_ADMIN_EMAIL = "admin"
 DEFAULT_ADMIN_PASSWORD = "admin"
@@ -166,6 +166,15 @@ def seed(session: Session) -> None:
         setting.local_model = DEFAULT_LOCAL_MODEL
         setting.local_dtype = DEFAULT_LOCAL_DTYPE
         session.add(setting)
+        session.commit()
+
+    candidates = session.exec(
+        select(RewriteLesson).where(RewriteLesson.status == "candidate")
+    ).all()
+    for row in candidates:
+        row.status = "active"
+        session.add(row)
+    if candidates:
         session.commit()
 
     _ensure_default_admin(session)

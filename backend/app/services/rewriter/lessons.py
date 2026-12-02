@@ -42,7 +42,7 @@ DEFAULT_STRATEGIES = {
 }
 
 LEXICAL_KIND = "lexical"
-MIN_TERM_HITS = 2
+MIN_TERM_HITS = 1
 
 LEXICAL_CATEGORY_LABELS = {
     "word": "词语",
@@ -390,8 +390,7 @@ def record_lesson(
 ) -> None:
     """Persist AI-heavy words, collocations and connectors from a low-PPL sentence.
 
-    A term becomes active only after it appears in at least ``MIN_TERM_HITS``
-    distinct sentences, so one-off expressions do not enter the prompt.
+    A term becomes active as soon as it is extracted from a low-PPL sentence.
     """
     text = (sentence or "").strip()
     if not text or len(text) < 6:

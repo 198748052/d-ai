@@ -144,7 +144,7 @@ export default function LessonsSettingsPage() {
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-ink-900">避雷库</h1>
             <p className="mt-1 text-sm text-ink-500">
-              每次改写用本地模型逐句算困惑度，从低困惑度句子里提取 AI 高频词语、固定搭配和连接词；同一表达重复出现后才启用，作为禁用词写入提示词（最多 50 条）。
+              每次改写用本地模型逐句算困惑度，从低困惑度句子里提取 AI 高频词语、固定搭配和连接词；提取到即启用，作为禁用词写入提示词（最多 50 条）。
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -179,7 +179,7 @@ export default function LessonsSettingsPage() {
           </div>
         )}
         <div className="mt-4 rounded-lg bg-ink-50 px-3 py-2 text-xs text-ink-500">
-          阈值已固定：达标 45、重写 2 次、严重标记 20。同一词语、搭配或连词出现在 2 个以上低困惑度句子后才启用；只出现一次时先进入观察中。
+          阈值已固定：达标 45、重写 2 次、严重标记 20。同一词语、搭配或连词首次出现在低困惑度句子中即启用。
         </div>
         {lessonStats && (
           <div className="mt-3 flex flex-wrap gap-2 text-xs">

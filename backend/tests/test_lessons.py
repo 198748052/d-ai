@@ -86,7 +86,7 @@ class LessonLibraryTest(unittest.TestCase):
         self.assertEqual(recent_lessons("academic"), [])
         self.assertEqual(recent_forbidden_terms("academic"), [])
 
-    def test_term_activates_only_after_repeated_sentences(self) -> None:
+    def test_term_activates_on_first_sentence(self) -> None:
         sentence = "首先，值得注意的是，本文在多个方面具有十分重要的意义。"
         record_lesson(
             style="academic",
@@ -94,11 +94,12 @@ class LessonLibraryTest(unittest.TestCase):
             outcome="pending",
             source_job_id=1,
         )
-        self.assertEqual(recent_lessons("academic"), [])
+        hints = recent_lessons("academic")
+        self.assertTrue(any("首先" in hint for hint in hints))
         rows = list_lessons(style="academic")
         self.assertTrue(rows)
         self.assertTrue(all(row.kind == LEXICAL_KIND for row in rows))
-        self.assertTrue(all(row.status == "candidate" for row in rows))
+        self.assertTrue(all(row.status == "active" for row in rows))
 
         record_lesson(
             style="academic",
@@ -106,7 +107,7 @@ class LessonLibraryTest(unittest.TestCase):
             outcome="survived",
             source_job_id=1,
         )
-        self.assertEqual(recent_lessons("academic"), [])
+        self.assertTrue(recent_lessons("academic"))
 
         record_lesson(
             style="academic",
