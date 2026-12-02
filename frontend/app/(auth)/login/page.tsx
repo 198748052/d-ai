@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { apiSend } from "@/lib/api";
 import { useAuth } from "@/components/AuthContext";
 import type { User } from "@/lib/types";
@@ -12,7 +11,6 @@ type Mode = "login" | "register" | "reset";
 const QQ_RE = /^[A-Za-z0-9._%+-]+@qq\.com$/;
 
 export default function LoginPage() {
-  const router = useRouter();
   const { refresh } = useAuth();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
@@ -84,7 +82,7 @@ export default function LoginPage() {
       if (mode === "login") {
         const profile = await apiSend<User>("/api/auth/login", "POST", { email, password });
         await refresh();
-        router.push(nextPath || (profile.is_admin ? "/admin" : "/dashboard"));
+        window.location.assign(nextPath || (profile.is_admin ? "/admin" : "/dashboard"));
         return;
       }
       if (mode === "register") {

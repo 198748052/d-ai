@@ -102,16 +102,13 @@ export default function Sidebar() {
     router.push("/login");
   };
 
-  const sections: { title: string; items: Item[] }[] = [
-    { title: "工作台", items: PUBLIC_ITEMS },
-  ];
+  const navItems: Item[] = user?.is_admin
+    ? [...PUBLIC_ITEMS, { href: "/admin", label: "管理后台", icon: "shield" }]
+    : PUBLIC_ITEMS;
 
-  if (user?.is_admin) {
-    sections.push({
-      title: "管理",
-      items: [{ href: "/admin", label: "管理端", icon: "shield" }],
-    });
-  }
+  const sections: { title: string; items: Item[] }[] = [
+    { title: "工作台", items: navItems },
+  ];
 
   const renderItem = (item: Item, compact: boolean) => {
     const active = isItemActive(item.href, pathname);
