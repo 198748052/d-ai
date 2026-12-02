@@ -23,9 +23,6 @@ const MOBILE_ITEMS: Item[] = [
 
 const SETTINGS_ROUTES = [
   "/dashboard",
-  "/admin",
-  "/features",
-  "/mining",
   "/privacy",
   "/terms",
 ];

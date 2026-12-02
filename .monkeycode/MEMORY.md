@@ -110,9 +110,9 @@ This file records user instructions, preferences, and project knowledge for futu
   - 注册赠送 100 字；按提交正文的非空白字符数扣费，任务在产出任何段落前失败会自动退款
   - 兑换码由管理员生成，用户在我页面兑换；管理员可在 /admin 直接加/减额度
   - 接口分组：`/api/auth/*` 认证、`/api/credits/*` 余额与兑换、`/api/admin/*` 运营
-  - 当前测试管理员账号 `admin@example.com`，密码需用户自行修改；不要再把密码写入仓库
+  - 默认管理员账号为 `admin`，密码使用默认值，首次登录后请立即修改；不要把密码写入仓库
   - 任务记录按 `rewrite_job.user_id` 隔离，历史无归属任务仅管理员可见
-  - 设置页 `/settings/llm`、规则库写入、预设写入、踩坑记录删除均要求管理员
+  - 管理端独立在 `/admin`，包含运营后台、规则库、规则挖掘、避雷库、LLM 设置；旧地址 `/settings/llm`、`/features`、`/mining`、`/settings/lessons` 会重定向到对应 `/admin/*`
   - 踩坑记录按小句（逗号/分号/冒号切分）落库，每句最多取 2 个低困惑度小句，避免整段长句
 
 ### 账号安全与运营

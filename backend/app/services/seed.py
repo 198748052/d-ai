@@ -12,7 +12,11 @@ from ..core.config import (
     LEXICON_DIR,
     PATTERN_DIR,
 )
-from ..models.models import FeatureRule, LLMSetting, Preset
+from ..core.security import hash_password
+from ..models.models import FeatureRule, LLMSetting, Preset, User
+
+DEFAULT_ADMIN_EMAIL = "admin"
+DEFAULT_ADMIN_PASSWORD = "admin"
 
 BUILTIN_PRESETS = [
     {
@@ -63,6 +67,35 @@ def _upsert_rule(session: Session, existing: dict, scope: str, category: str, it
     row.severity = payload["severity"]
     row.replace_mode = payload["replace_mode"]
     row.note = payload["note"]
+
+
+def _ensure_default_admin(session: Session) -> None:
+    admin = session.exec(select(User).where(User.is_admin == True)).first()  # noqa: E712
+    if admin is not None and admin.email == DEFAULT_ADMIN_EMAIL:
+        return
+    existing = session.exec(
+        select(User).where(User.email == DEFAULT_ADMIN_EMAIL)
+    ).first()
+    if existing is not None:
+        existing.is_admin = True
+        existing.password_hash = hash_password(DEFAULT_ADMIN_PASSWORD)
+        existing.nickname = existing.nickname or DEFAULT_ADMIN_EMAIL
+        session.add(existing)
+    elif admin is not None:
+        admin.email = DEFAULT_ADMIN_EMAIL
+        admin.password_hash = hash_password(DEFAULT_ADMIN_PASSWORD)
+        admin.nickname = admin.nickname or DEFAULT_ADMIN_EMAIL
+        session.add(admin)
+    else:
+        session.add(
+            User(
+                email=DEFAULT_ADMIN_EMAIL,
+                password_hash=hash_password(DEFAULT_ADMIN_PASSWORD),
+                nickname=DEFAULT_ADMIN_EMAIL,
+                is_admin=True,
+            )
+        )
+    session.commit()
 
 
 def seed(session: Session) -> None:
@@ -134,3 +167,5 @@ def seed(session: Session) -> None:
         setting.local_dtype = DEFAULT_LOCAL_DTYPE
         session.add(setting)
         session.commit()
+
+    _ensure_default_admin(session)

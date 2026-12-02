@@ -447,7 +447,7 @@ function WorkspaceContent() {
             </div>
             {user?.is_admin && (
               <Link
-                href="/settings/llm"
+                href="/admin/llm"
                 className="rounded-lg border border-ink-200 px-3 py-1.5 text-sm text-ink-600 hover:bg-ink-50"
               >
                 LLM 配置

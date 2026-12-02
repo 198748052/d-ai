@@ -15,20 +15,12 @@ const PLATFORM_ENTRIES: Entry[] = [
   { href: "/dashboard", label: "总览", desc: "平台入口、最近任务与使用流程", icon: "home" },
 ];
 
-const ADMIN_ENTRIES: Entry[] = [
-  { href: "/admin", label: "运营后台", desc: "用户、额度、错误与在线更新", icon: "shield" },
-  { href: "/features", label: "规则库", desc: "规则维护与规则健康检查", icon: "list" },
-  { href: "/mining", label: "规则挖掘", desc: "从高 AI / 低 AI 样本挖掘候选规则", icon: "list" },
-  { href: "/settings/lessons", label: "避雷库", desc: "AI 高频词语、搭配和连词管理", icon: "list" },
-  { href: "/settings/llm", label: "LLM 设置", desc: "网关、模型与本地困惑度模型", icon: "gear" },
-];
-
 const ABOUT_ENTRIES: Entry[] = [
   { href: "/privacy", label: "隐私政策", desc: "数据收集、使用与保护说明", icon: "shield" },
   { href: "/terms", label: "用户协议", desc: "服务说明、账号与使用规范", icon: "list" },
 ];
 
-function EntryGrid({ entries, admin }: { entries: Entry[]; admin?: boolean }) {
+function EntryGrid({ entries }: { entries: Entry[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {entries.map((entry) => (
@@ -42,14 +34,7 @@ function EntryGrid({ entries, admin }: { entries: Entry[]; admin?: boolean }) {
               <Icon name={entry.icon} className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-ink-900">{entry.label}</span>
-                {admin && (
-                  <span className="rounded bg-ink-100 px-1.5 py-0.5 text-[10px] text-ink-500">
-                    管理
-                  </span>
-                )}
-              </div>
+              <span className="text-sm font-medium text-ink-900">{entry.label}</span>
               <p className="mt-1 text-xs text-ink-500">{entry.desc}</p>
             </div>
           </div>
@@ -60,7 +45,7 @@ function EntryGrid({ entries, admin }: { entries: Entry[]; admin?: boolean }) {
 }
 
 export default function SettingsPage() {
-  const { user, loading } = useAuth();
+  const { loading } = useAuth();
 
   if (loading) {
     return <div className="py-10 text-center text-sm text-ink-500">加载中…</div>;
@@ -75,7 +60,7 @@ export default function SettingsPage() {
         </div>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink-900">设置</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-500">
-          平台总览、规则与管理功能、系统配置和政策说明都集中在这里。
+          平台总览、系统配置和政策说明都集中在这里。
         </p>
       </section>
 
@@ -83,16 +68,6 @@ export default function SettingsPage() {
         <h2 className="mb-2 text-sm font-semibold text-ink-900">平台</h2>
         <EntryGrid entries={PLATFORM_ENTRIES} />
       </section>
-
-      {user?.is_admin && (
-        <section>
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-ink-900">管理功能</h2>
-            <span className="text-xs text-ink-400">仅管理员可见</span>
-          </div>
-          <EntryGrid entries={ADMIN_ENTRIES} admin />
-        </section>
-      )}
 
       <section>
         <h2 className="mb-2 text-sm font-semibold text-ink-900">关于</h2>

@@ -74,9 +74,9 @@ export default function LoginPage() {
     setMessage("");
     try {
       if (mode === "login") {
-        await apiSend<User>("/api/auth/login", "POST", { email, password });
+        const profile = await apiSend<User>("/api/auth/login", "POST", { email, password });
         await refresh();
-        router.push("/dashboard");
+        router.push(profile.is_admin ? "/admin" : "/dashboard");
         return;
       }
       if (mode === "register") {
@@ -150,7 +150,7 @@ export default function LoginPage() {
         </h1>
         <p className="mt-1 text-sm text-ink-500">
           {mode === "login"
-            ? "登录后可查看任务记录与剩余额度。"
+            ? "登录后可查看任务记录与剩余额度，管理员登录后进入管理端。"
             : mode === "register"
               ? "仅支持 QQ 邮箱，验证码注册，注册即送 100 字。"
               : "通过 QQ 邮箱验证码重置密码。"}
@@ -158,13 +158,15 @@ export default function LoginPage() {
 
         <form onSubmit={submit} className="mt-5 space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-ink-500">QQ 邮箱</label>
+            <label className="mb-1 block text-xs font-medium text-ink-500">
+              {mode === "login" ? "账号" : "QQ 邮箱"}
+            </label>
             <input
-              type="email"
+              type={mode === "login" ? "text" : "email"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              placeholder="123456789@qq.com"
+              placeholder={mode === "login" ? "admin" : "123456789@qq.com"}
               className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm outline-none focus:border-accent-500"
             />
           </div>
@@ -201,7 +203,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={8}
+              minLength={mode === "login" ? 1 : 8}
               placeholder="********"
               className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm outline-none focus:border-accent-500"
             />

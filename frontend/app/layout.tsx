@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/components/AuthContext";
-import CommandPalette from "@/components/CommandPalette";
 import ErrorReporter from "@/components/ErrorReporter";
-import Sidebar from "@/components/Sidebar";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,13 +18,7 @@ export default function RootLayout({
       <body>
         <AuthProvider>
           <ErrorReporter />
-          <CommandPalette />
-          <div className="min-h-screen md:flex">
-            <Sidebar />
-            <main className="min-w-0 flex-1 px-3 pb-24 pt-5 sm:px-6 md:pb-8 md:pt-8 lg:px-8">
-              <div className="mx-auto max-w-6xl">{children}</div>
-            </main>
-          </div>
+          {children}
         </AuthProvider>
       </body>
     </html>
