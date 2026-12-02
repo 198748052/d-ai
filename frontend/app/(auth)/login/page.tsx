@@ -112,7 +112,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md">
+    <div className="w-full max-w-md">
       <div className="mb-4 flex items-center gap-2.5 px-1">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-900 text-sm font-semibold text-white">
           改

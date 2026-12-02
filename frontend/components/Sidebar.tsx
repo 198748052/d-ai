@@ -106,6 +106,13 @@ export default function Sidebar() {
     { title: "工作台", items: PUBLIC_ITEMS },
   ];
 
+  if (user?.is_admin) {
+    sections.push({
+      title: "管理",
+      items: [{ href: "/admin", label: "管理端", icon: "shield" }],
+    });
+  }
+
   const renderItem = (item: Item, compact: boolean) => {
     const active = isItemActive(item.href, pathname);
     return (

@@ -19,6 +19,7 @@ const ENTRIES: Entry[] = [
   { href: "/account", label: "我的额度", hint: "余额、兑换码与近 7 天用量", icon: "wallet" },
   { href: "/settings", label: "设置", hint: "总览与政策说明", icon: "gear" },
   { href: "/dashboard", label: "总览", hint: "设置 · 平台入口、最近任务与使用流程", icon: "home" },
+  { href: "/admin", label: "管理端", hint: "运营后台、规则库、避雷库与 LLM 设置", icon: "shield", adminOnly: true },
   { href: "/privacy", label: "隐私政策", hint: "设置 · 数据收集、使用与保护说明", icon: "shield" },
   { href: "/terms", label: "用户协议", hint: "设置 · 服务说明、账号与使用规范", icon: "list" },
 ];
