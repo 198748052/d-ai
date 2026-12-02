@@ -14,6 +14,12 @@ export default function AdminUsersPage() {
   const [credits, setCredits] = useState("500");
   const [maxUses, setMaxUses] = useState("1");
   const [created, setCreated] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newNickname, setNewNickname] = useState("");
+  const [newCredits, setNewCredits] = useState("0");
+  const [newIsAdmin, setNewIsAdmin] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -35,6 +41,72 @@ export default function AdminUsersPage() {
       load();
     }
   }, [user, load]);
+
+  const createUser = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    if (!newEmail.trim()) {
+      setError("请输入账号");
+      return;
+    }
+    if (newPassword.length < 8) {
+      setError("密码至少 8 位");
+      return;
+    }
+    setCreating(true);
+    try {
+      const data = await apiSend<AdminUser>("/api/admin/users", "POST", {
+        email: newEmail.trim(),
+        password: newPassword,
+        nickname: newNickname.trim(),
+        credits: Number(newCredits) || 0,
+        is_admin: newIsAdmin,
+      });
+      setMessage(`已添加用户 ${data.email}`);
+      setNewEmail("");
+      setNewPassword("");
+      setNewNickname("");
+      setNewCredits("0");
+      setNewIsAdmin(false);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "添加失败");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const toggleAdmin = async (target: AdminUser) => {
+    setError("");
+    setMessage("");
+    try {
+      await apiSend<AdminUser>(`/api/admin/users/${target.id}`, "PUT", {
+        is_admin: !target.is_admin,
+      });
+      setMessage(`${target.email} 已${target.is_admin ? "取消管理员" : "设为管理员"}`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "更新失败");
+    }
+  };
+
+  const resetPassword = async (target: AdminUser) => {
+    const password = window.prompt(`为 ${target.email} 设置新密码（至少 8 位）`);
+    if (password === null) return;
+    if (password.length < 8) {
+      setError("密码至少 8 位");
+      return;
+    }
+    setError("");
+    setMessage("");
+    try {
+      await apiSend<AdminUser>(`/api/admin/users/${target.id}`, "PUT", { password });
+      setMessage(`${target.email} 密码已重置`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "重置失败");
+    }
+  };
 
   const adjust = async (target: AdminUser, sign: 1 | -1) => {
     const raw = deltas[target.id];
@@ -109,6 +181,65 @@ export default function AdminUsersPage() {
       </section>
 
       <section className="rounded-xl border border-ink-200 bg-white p-5 shadow-card">
+        <h2 className="text-sm font-semibold text-ink-900">添加用户</h2>
+        <form onSubmit={createUser} className="mt-3 grid gap-3 md:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs text-ink-500">账号</label>
+            <input
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              placeholder="邮箱或用户名"
+              className="w-full rounded-md border border-ink-200 px-2 py-1.5 text-sm outline-none focus:border-accent-500"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-500">密码（至少 8 位）</label>
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full rounded-md border border-ink-200 px-2 py-1.5 text-sm outline-none focus:border-accent-500"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-500">昵称（可选）</label>
+            <input
+              value={newNickname}
+              onChange={(e) => setNewNickname(e.target.value)}
+              className="w-full rounded-md border border-ink-200 px-2 py-1.5 text-sm outline-none focus:border-accent-500"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-500">初始额度（字）</label>
+            <input
+              value={newCredits}
+              onChange={(e) => setNewCredits(e.target.value)}
+              inputMode="numeric"
+              className="w-full rounded-md border border-ink-200 px-2 py-1.5 text-sm outline-none focus:border-accent-500"
+            />
+          </div>
+          <label className="flex items-center gap-2 text-sm text-ink-700">
+            <input
+              type="checkbox"
+              checked={newIsAdmin}
+              onChange={(e) => setNewIsAdmin(e.target.checked)}
+              className="h-3.5 w-3.5"
+            />
+            设为管理员
+          </label>
+          <div className="flex items-end justify-end">
+            <button
+              type="submit"
+              disabled={creating}
+              className="rounded-lg bg-accent-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-accent-700 disabled:opacity-60"
+            >
+              {creating ? "添加中…" : "添加用户"}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section className="rounded-xl border border-ink-200 bg-white p-5 shadow-card">
         <h2 className="text-sm font-semibold text-ink-900">用户（{users.length}）</h2>
         <div className="mt-3 space-y-2">
           {users.map((item) => (
@@ -147,6 +278,20 @@ export default function AdminUsersPage() {
                 className="rounded-md border border-ink-200 px-2 py-1 text-xs text-ink-700 hover:bg-ink-50"
               >
                 扣减
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleAdmin(item)}
+                className="rounded-md border border-ink-200 px-2 py-1 text-xs text-ink-700 hover:bg-ink-50"
+              >
+                {item.is_admin ? "取消管理员" : "设为管理员"}
+              </button>
+              <button
+                type="button"
+                onClick={() => resetPassword(item)}
+                className="rounded-md border border-ink-200 px-2 py-1 text-xs text-ink-700 hover:bg-ink-50"
+              >
+                重置密码
               </button>
             </div>
           ))}

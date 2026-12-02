@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy import func
 from sqlmodel import Session, select
 
-from ..core.security import new_redeem_code
+from ..core.security import hash_password, new_redeem_code
 from ..db.database import get_session
 from ..deps import require_admin
 from ..models.models import CreditLog, ErrorLog, RedeemCode, RewriteJob, User
@@ -20,6 +20,20 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 class AdjustIn(BaseModel):
     delta: int
     reason: str = "管理员调整"
+
+
+class UserCreateIn(BaseModel):
+    email: str
+    password: str
+    nickname: str = ""
+    credits: int = 0
+    is_admin: bool = False
+
+
+class UserUpdateIn(BaseModel):
+    nickname: str | None = None
+    is_admin: bool | None = None
+    password: str | None = None
 
 
 class CodeIn(BaseModel):
@@ -127,6 +141,66 @@ def list_users(
         select(User).order_by(User.id.desc()).limit(min(max(limit, 1), 500))
     ).all()
     return [_user_row(row) for row in rows]
+
+
+@router.post("/users")
+def create_user(
+    payload: UserCreateIn,
+    _: User = Depends(require_admin),
+    session: Session = Depends(get_session),
+):
+    email = payload.email.strip().lower()
+    if not email or len(email) > 200:
+        raise HTTPException(status_code=422, detail="账号不能为空且不超过 200 字符")
+    if len(payload.password) < 8:
+        raise HTTPException(status_code=422, detail="密码至少 8 位")
+    if session.exec(select(User).where(User.email == email)).first() is not None:
+        raise HTTPException(status_code=409, detail="该账号已存在")
+    user = User(
+        email=email,
+        password_hash=hash_password(payload.password),
+        nickname=payload.nickname.strip()[:32],
+        credits=0,
+        is_admin=payload.is_admin,
+    )
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    if payload.credits > 0:
+        grant(session, user, payload.credits, "管理员创建用户赠送")
+        session.commit()
+        session.refresh(user)
+    return _user_row(user)
+
+
+@router.put("/users/{user_id}")
+def update_user(
+    user_id: int,
+    payload: UserUpdateIn,
+    _: User = Depends(require_admin),
+    session: Session = Depends(get_session),
+):
+    user = session.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="用户不存在")
+    if payload.nickname is not None:
+        user.nickname = payload.nickname.strip()[:32]
+    if payload.password is not None:
+        if len(payload.password) < 8:
+            raise HTTPException(status_code=422, detail="密码至少 8 位")
+        user.password_hash = hash_password(payload.password)
+    if payload.is_admin is not None and payload.is_admin != user.is_admin:
+        if not payload.is_admin:
+            admin_count = session.exec(
+                select(func.count()).select_from(User).where(User.is_admin == True)  # noqa: E712
+            ).one()
+            if int(admin_count or 0) <= 1:
+                raise HTTPException(status_code=422, detail="至少保留一个管理员")
+        user.is_admin = payload.is_admin
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return _user_row(user)
 
 
 @router.post("/users/{user_id}/credits")
