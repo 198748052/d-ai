@@ -14,6 +14,7 @@ interface RuleForm {
   replaceMode: string;
   note: string;
   deleteMode: boolean;
+  enabled: boolean;
 }
 
 const EMPTY_FORM: RuleForm = {
@@ -26,6 +27,7 @@ const EMPTY_FORM: RuleForm = {
   replaceMode: "all",
   note: "",
   deleteMode: false,
+  enabled: true,
 };
 
 const SCOPES = ["general", "academic", "fiction"];
@@ -106,7 +108,7 @@ export default function FeaturesPage() {
       replacements,
       severity: form.severity,
       replace_mode: form.replaceMode,
-      enabled: true,
+      enabled: form.enabled,
       note: form.note,
     };
     try {
@@ -136,6 +138,7 @@ export default function FeaturesPage() {
       replaceMode: rule.replace_mode || "all",
       note: rule.note,
       deleteMode: rule.replacements.length === 1 && rule.replacements[0] === "",
+      enabled: rule.enabled,
     });
   };
 
@@ -178,7 +181,9 @@ export default function FeaturesPage() {
       const link = document.createElement("a");
       link.href = url;
       link.download = "rewrite-rules.json";
+      document.body.appendChild(link);
       link.click();
+      link.remove();
       URL.revokeObjectURL(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : "导出失败");

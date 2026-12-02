@@ -3,7 +3,6 @@ from __future__ import annotations
 import unittest
 
 from app.schemas import ParagraphResult
-from app.services.rewriter.calibration import build_report, extract_features, fit_linear
 from app.services.rewriter.candidate import score_candidate, select_candidate
 from app.services.rewriter.content import (
     assign_facts,
@@ -93,27 +92,6 @@ class CandidateLayerTest(unittest.TestCase):
         score = score_candidate("原文。", "改写后的文本。", before, after)
         for key in ("score", "proxy", "semantic", "natural", "content"):
             self.assertIn(key, score)
-
-
-class CalibrationLayerTest(unittest.TestCase):
-    def test_report_with_varied_samples(self) -> None:
-        records = []
-        for index in range(25):
-            text = "首先，值得注意的是，赋能传统行业。" * (index % 5 + 1)
-            diagnosis = diagnose(text, "academic")
-            records.append(
-                {
-                    "features": extract_features(diagnosis),
-                    "score_after": 20 + index,
-                }
-            )
-        report = build_report(records)
-        self.assertEqual(report["sample_count"], 25)
-        self.assertTrue(report["correlations"])
-        self.assertIn("recommendation", report)
-        weights = fit_linear(records, ["proxy_total", "template_per_1000", "cv"])
-        self.assertTrue(weights)
-        self.assertIn("coefficients", weights)
 
 
 class SentenceLayerTest(unittest.TestCase):

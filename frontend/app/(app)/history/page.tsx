@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiGet, apiSend } from "@/lib/api";
 import { useAuth } from "@/components/AuthContext";
@@ -34,7 +35,7 @@ function formatTime(value: string): string {
 
 export default function HistoryPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [jobs, setJobs] = useState<JobSummary[]>([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -129,6 +130,24 @@ export default function HistoryPage() {
       return `${job.id} ${job.original_preview}`.toLowerCase().includes(keyword);
     });
   }, [jobs, query, statusFilter]);
+
+  if (loading) {
+    return <div className="py-10 text-center text-sm text-ink-500">加载中…</div>;
+  }
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-md rounded-xl border border-ink-200 bg-white p-6 text-center shadow-card">
+        <p className="text-sm text-ink-600">登录后可以查看任务记录。</p>
+        <Link
+          href="/login?next=%2Fhistory"
+          className="mt-4 inline-block rounded-lg bg-accent-600 px-4 py-2 text-sm font-medium text-white hover:bg-accent-700"
+        >
+          去登录
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

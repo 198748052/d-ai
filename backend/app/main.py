@@ -16,14 +16,12 @@ from .routers import (
     admin,
     auth,
     credits,
-    detector,
     errors,
     export,
     features,
     lessons,
     llm,
     mining,
-    presets,
     rewrite,
     update,
 )
@@ -56,13 +54,11 @@ app.add_middleware(
 app.include_router(rewrite.router)
 app.include_router(llm.router)
 app.include_router(features.router)
-app.include_router(presets.router)
 app.include_router(export.router)
 app.include_router(lessons.router)
 app.include_router(mining.router)
 app.include_router(auth.router)
 app.include_router(credits.router)
-app.include_router(detector.router)
 app.include_router(admin.router)
 app.include_router(update.router)
 app.include_router(update.webhook_router)

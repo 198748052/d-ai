@@ -12,7 +12,6 @@ import type {
   JobDetail,
   PPLIssue,
   ParagraphResult,
-  Preset,
   RewriteJobStatus,
   RewriteStats,
   RewriteTiming,
@@ -80,9 +79,8 @@ function WorkspaceContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const jobParam = searchParams.get("job");
-  const { user, refresh } = useAuth();
+  const { user, loading: authLoading, refresh } = useAuth();
   const [text, setText] = useState("");
-  const [preset, setPreset] = useState<Preset | null>(null);
   const [ruleCount, setRuleCount] = useState(0);
 
   const [running, setRunning] = useState(false);
@@ -128,9 +126,6 @@ function WorkspaceContent() {
   }, [text, viewJobId]);
 
   useEffect(() => {
-    apiGet<Preset[]>("/api/presets")
-      .then((data) => setPreset(data[0] ?? null))
-      .catch(() => undefined);
     apiGet<unknown[]>("/api/features")
       .then((data) => setRuleCount(data.length))
       .catch(() => undefined);
@@ -259,8 +254,10 @@ function WorkspaceContent() {
   );
 
   const handleRewrite = useCallback(async () => {
+    if (authLoading) return;
     if (!user) {
-      router.push("/login");
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      router.push(`/login?next=${next}`);
       return;
     }
     if (!text.trim()) {
@@ -291,7 +288,6 @@ function WorkspaceContent() {
       const { job_id, db_id, total: jobTotal } = await startRewriteJob({
         text,
         mode: "hybrid",
-        preset_id: preset?.id,
         candidate_count: 1,
         deep_rewrite: false,
         structure_mode: "preserve",
@@ -339,7 +335,8 @@ function WorkspaceContent() {
     } catch (err) {
       const message = err instanceof Error ? err.message : "改写失败";
       if (message.includes("请先登录")) {
-        router.push("/login");
+        const next = encodeURIComponent(window.location.pathname + window.location.search);
+        router.push(`/login?next=${next}`);
         return;
       }
       setError(message);
@@ -348,7 +345,7 @@ function WorkspaceContent() {
       setJobDbId(null);
       await refresh();
     }
-  }, [text, preset, user, router, rewriteHeadings, refresh]);
+  }, [text, user, authLoading, router, rewriteHeadings, refresh]);
 
   const handleCancel = useCallback(async () => {
     if (!jobDbId) return;
@@ -358,10 +355,11 @@ function WorkspaceContent() {
         "POST"
       );
       setError("任务已取消");
+      await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "取消失败");
     }
-  }, [jobDbId]);
+  }, [jobDbId, refresh]);
 
   const handleCopy = useCallback(async () => {
     if (!rewrittenText) {
@@ -457,7 +455,7 @@ function WorkspaceContent() {
                 段落数量、顺序和主题保持不变。先按规则库删除或替换 AI 特征，再用 LLM 分片改写并复检。
               </p>
               <p className="mt-2 text-xs text-ink-400">
-                当前预设：{preset?.name ?? "学术论文"} · 规则 + LLM 混合改写 · 规则库 {ruleCount || "—"} 条
+                规则 + LLM 混合改写 · 规则库 {ruleCount || "—"} 条
               </p>
             </div>
             {user?.is_admin && (
@@ -509,7 +507,18 @@ function WorkspaceContent() {
             </div>
             <textarea
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setText(value);
+                if (!value) {
+                  setDraftSavedAt("");
+                  try {
+                    localStorage.removeItem("rewrite-draft");
+                  } catch {
+                    // ignore storage errors
+                  }
+                }
+              }}
               placeholder="把需要改写的论文段落粘贴到这里，段落之间用空行分隔。"
               className="h-64 w-full resize-y rounded-lg border border-ink-200 bg-ink-50/40 p-3 text-sm leading-7 text-ink-800 outline-none transition focus:border-accent-500 focus:bg-white focus:ring-2 focus:ring-accent-100"
             />
@@ -546,7 +555,7 @@ function WorkspaceContent() {
               <button
                 type="button"
                 onClick={handleRewrite}
-                disabled={running}
+                disabled={running || authLoading}
                 className="w-full rounded-lg bg-accent-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {running ? "改写中…" : "开始改写"}
@@ -578,7 +587,9 @@ function WorkspaceContent() {
               )}
 
               <div className="border-t border-ink-200 pt-3 text-xs text-ink-500">
-                {user ? (
+                {authLoading ? (
+                  <span className="text-ink-400">登录状态加载中…</span>
+                ) : user ? (
                   <>
                     本次预计消耗{" "}
                     <strong className="text-ink-800">

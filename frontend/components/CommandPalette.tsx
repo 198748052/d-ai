@@ -72,7 +72,9 @@ export default function CommandPalette() {
         setOpen(false);
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
-        setActiveIndex((index) => Math.min(filtered.length - 1, index + 1));
+        setActiveIndex((index) =>
+          filtered.length === 0 ? 0 : Math.min(filtered.length - 1, index + 1)
+        );
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
         setActiveIndex((index) => Math.max(0, index - 1));

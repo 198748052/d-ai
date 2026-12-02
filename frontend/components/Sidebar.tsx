@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthContext";
 type Item = { href: string; label: string; icon: IconName };
 
 const PUBLIC_ITEMS: Item[] = [
+  { href: "/dashboard", label: "总览", icon: "home" },
   { href: "/", label: "改写工作台", icon: "edit" },
   { href: "/history", label: "任务记录", icon: "clock" },
   { href: "/account", label: "我的额度", icon: "wallet" },
@@ -15,17 +16,14 @@ const PUBLIC_ITEMS: Item[] = [
 ];
 
 const MOBILE_ITEMS: Item[] = [
+  { href: "/dashboard", label: "总览", icon: "home" },
   { href: "/", label: "改写", icon: "edit" },
   { href: "/history", label: "记录", icon: "clock" },
   { href: "/account", label: "额度", icon: "wallet" },
   { href: "/settings", label: "设置", icon: "gear" },
 ];
 
-const SETTINGS_ROUTES = [
-  "/dashboard",
-  "/privacy",
-  "/terms",
-];
+const SETTINGS_ROUTES = ["/privacy", "/terms"];
 
 function isItemActive(href: string, pathname: string): boolean {
   if (href === "/") return pathname === "/";
@@ -81,6 +79,7 @@ export default function Sidebar() {
   const { user, loading, logout } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     setCollapsed(localStorage.getItem("sidebar-collapsed") === "1");
@@ -88,6 +87,7 @@ export default function Sidebar() {
 
   useEffect(() => {
     setMobileOpen(false);
+    setSearch(window.location.search);
   }, [pathname]);
 
   const toggle = () => {
@@ -174,7 +174,7 @@ export default function Sidebar() {
         </>
       ) : (
         <Link
-          href={`/login?next=${encodeURIComponent(pathname)}`}
+          href={`/login?next=${encodeURIComponent(pathname + search)}`}
           className={
             compact
               ? "flex items-center justify-center rounded-lg bg-accent-600 px-2 py-2 text-white"
@@ -300,7 +300,7 @@ export default function Sidebar() {
         <div className="border-t border-ink-200 pt-3">{accountBlock(collapsed)}</div>
       </aside>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-4 border-t border-ink-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-ink-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         {MOBILE_ITEMS.map((item) => {
           const active = isItemActive(item.href, pathname);
           return (

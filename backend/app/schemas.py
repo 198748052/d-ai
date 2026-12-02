@@ -41,7 +41,6 @@ class ContentReport(BaseModel):
 
 class RewriteRequest(BaseModel):
     text: str
-    preset_id: Optional[int] = None
     mode: Literal["rule", "llm", "hybrid"] = "hybrid"
     style: str = "general"
     lexicon_scope: str = "general"
@@ -101,7 +100,6 @@ class AuditResult(BaseModel):
 
 class AuditRequest(BaseModel):
     text: str
-    preset_id: Optional[int] = None
     style: str = "academic"
     lexicon_scope: str = "academic"
 
@@ -211,42 +209,6 @@ class FeatureRuleOut(BaseModel):
     note: str
 
 
-class PresetIn(BaseModel):
-    name: str
-    style: str = "general"
-    lexicon_scope: str = "general"
-    strength: str = "medium"
-    person: str = "keep"
-    colloquial: int = 20
-    length_ratio_min: float = 0.85
-    length_ratio_max: float = 1.15
-    protect_terms: list[str] = Field(default_factory=list)
-    banned_words: list[str] = Field(default_factory=list)
-    use_rule_engine: bool = True
-    use_llm: bool = True
-    max_rounds: int = 1
-    extra_prompt: str = ""
-
-
-class PresetOut(BaseModel):
-    id: int
-    name: str
-    style: str
-    lexicon_scope: str
-    strength: str
-    person: str
-    colloquial: int
-    length_ratio_min: float
-    length_ratio_max: float
-    protect_terms: list[str]
-    banned_words: list[str]
-    use_rule_engine: bool
-    use_llm: bool
-    max_rounds: int
-    extra_prompt: str
-    builtin: bool
-
-
 class ExportRequest(BaseModel):
     text: str
     format: Literal["txt", "md", "docx"] = "docx"
@@ -275,52 +237,6 @@ class LocalModelStatusOut(BaseModel):
     dtype: Optional[str] = None
     error: Optional[str] = None
     progress: Optional[str] = None
-
-
-class DetectorFeedbackIn(BaseModel):
-    job_id: Optional[int] = None
-    detector: str
-    detector_version: str = ""
-    checked_at: Optional[str] = None
-    score_before: float = 0.0
-    score_after: float = 0.0
-    red_sentences: list[str] = Field(default_factory=list)
-    notes: str = ""
-
-
-class DetectorFeedbackOut(BaseModel):
-    id: int
-    created_at: str
-    user_id: Optional[int] = None
-    job_id: Optional[int] = None
-    detector: str
-    detector_version: str
-    checked_at: Optional[str] = None
-    score_before: float
-    score_after: float
-    red_sentences: list[str] = Field(default_factory=list)
-    notes: str = ""
-    proxy_total: Optional[float] = None
-    proxy_features: dict = Field(default_factory=dict)
-
-
-class CalibrationOut(BaseModel):
-    sample_count: int
-    correlations: dict = Field(default_factory=dict)
-    weights: dict = Field(default_factory=dict)
-    recommendation: str = ""
-    groups: dict = Field(default_factory=dict)
-    active_group: str = ""
-
-
-class DetectorFeedbackImport(BaseModel):
-    csv: str = ""
-
-
-class DetectorClusterOut(BaseModel):
-    label: str
-    count: int
-    examples: list[str] = Field(default_factory=list)
 
 
 class MiningRequest(BaseModel):

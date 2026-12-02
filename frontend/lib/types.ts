@@ -220,25 +220,6 @@ export interface ErrorItem {
   user_id: number | null;
 }
 
-export interface Preset {
-  id: number;
-  name: string;
-  style: string;
-  lexicon_scope: string;
-  strength: string;
-  person: string;
-  colloquial: number;
-  length_ratio_min: number;
-  length_ratio_max: number;
-  protect_terms: string[];
-  banned_words: string[];
-  use_rule_engine: boolean;
-  use_llm: boolean;
-  max_rounds: number;
-  extra_prompt: string;
-  builtin: boolean;
-}
-
 export interface FeatureRule {
   id: number;
   name: string;
@@ -406,7 +387,6 @@ export type Mode = "rule" | "llm" | "hybrid";
 export interface RewritePayload {
   text: string;
   mode: Mode;
-  preset_id?: number;
   style?: string;
   lexicon_scope?: string;
   strength?: string;
@@ -422,57 +402,6 @@ export interface RewritePayload {
   structure_mode?: "preserve" | "flexible";
   rewrite_granularity?: "hybrid" | "document";
   rewrite_headings?: boolean;
-}
-
-export interface DetectorFeedback {
-  id: number;
-  created_at: string;
-  user_id?: number | null;
-  job_id?: number | null;
-  detector: string;
-  detector_version: string;
-  checked_at?: string | null;
-  score_before: number;
-  score_after: number;
-  red_sentences: string[];
-  notes: string;
-  proxy_total?: number | null;
-  proxy_features: Record<string, number>;
-}
-
-export interface DetectorJob {
-  id: number;
-  created_at: string;
-  status: string;
-  preview: string;
-  proxy_total?: number | null;
-}
-
-export interface CalibrationGroup {
-  sample_count: number;
-  correlations: Record<string, number>;
-  weights: Record<string, unknown>;
-  recommendation: string;
-}
-
-export interface CalibrationResult {
-  sample_count: number;
-  correlations: Record<string, number>;
-  weights: Record<string, unknown>;
-  recommendation: string;
-  groups?: Record<string, CalibrationGroup>;
-  active_group?: string;
-}
-
-export interface DetectorCluster {
-  label: string;
-  count: number;
-  examples: string[];
-}
-
-export interface DetectorImportResult {
-  imported: number;
-  skipped: number;
 }
 
 export interface MiningCandidate {

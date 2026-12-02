@@ -26,9 +26,14 @@ export default function LoginPage() {
   const [nextPath, setNextPath] = useState("");
 
   useEffect(() => {
-    const next = new URLSearchParams(window.location.search).get("next") || "";
-    if (next.startsWith("/") && !next.startsWith("//")) {
-      setNextPath(next);
+    const raw = new URLSearchParams(window.location.search).get("next") || "";
+    if (!raw.startsWith("/")) return;
+    try {
+      const target = new URL(raw, window.location.origin);
+      if (target.origin !== window.location.origin) return;
+      setNextPath(`${target.pathname}${target.search}${target.hash}`);
+    } catch {
+      // ignore malformed next parameter
     }
   }, []);
 
@@ -82,7 +87,10 @@ export default function LoginPage() {
       if (mode === "login") {
         const profile = await apiSend<User>("/api/auth/login", "POST", { email, password });
         await refresh();
-        window.location.assign(nextPath || (profile.is_admin ? "/admin" : "/dashboard"));
+        const fallback = profile.is_admin ? "/admin" : "/dashboard";
+        const target = nextPath || fallback;
+        const adminOnly = target === "/admin" || target.startsWith("/admin/");
+        window.location.assign(!profile.is_admin && adminOnly ? "/dashboard" : target);
         return;
       }
       if (mode === "register") {
@@ -132,7 +140,7 @@ export default function LoginPage() {
           </div>
         </div>
         <Link
-          href={nextPath || "/"}
+          href="/"
           className="inline-flex items-center gap-1 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-xs text-ink-600 hover:bg-ink-50"
         >
           <svg
@@ -291,7 +299,7 @@ export default function LoginPage() {
               : mode === "login"
                 ? "登录"
                 : mode === "register"
-                  ? "注册并登录"
+                  ? "注册"
                   : "重置密码"}
           </button>
 

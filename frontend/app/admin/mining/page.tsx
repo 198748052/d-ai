@@ -96,7 +96,9 @@ export default function MiningPage() {
     setter((prev) => [...prev, ...texts.filter((text) => text.trim())]);
   };
 
-  if (loading) return null;
+  if (loading) {
+    return <div className="py-10 text-center text-sm text-ink-500">加载中…</div>;
+  }
   if (!user?.is_admin) {
     return (
       <div className="rounded-xl border border-ink-200 bg-white p-5 text-sm text-ink-600">

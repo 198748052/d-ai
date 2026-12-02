@@ -38,7 +38,7 @@ def _cleanup() -> None:
     if len(JOBS) <= 80:
         return
     finished = sorted(
-        (job for job in JOBS.values() if job.status in {"done", "error"}),
+        (job for job in JOBS.values() if job.status in {"done", "error", "canceled"}),
         key=lambda job: job.created_at,
     )
     for job in finished[: len(JOBS) - 60]:

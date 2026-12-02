@@ -389,7 +389,7 @@ export default function LLMSettingsPage() {
       >
         <h2 className="text-sm font-semibold text-ink-900">本地模型评分（调试）</h2>
         <p className="mt-1 text-sm text-ink-500">
-          用于计算逐句困惑度，辅助判断词级可预测性。模型从 hf-mirror 下载，启用后会增加改写耗时。
+          用于计算逐句困惑度，辅助判断词级可预测性。模型从 ModelScope 下载，启用后会增加改写耗时。
         </p>
         <label className="mt-4 flex items-center gap-2 text-sm text-ink-700">
           <input

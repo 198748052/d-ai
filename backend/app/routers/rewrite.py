@@ -80,7 +80,6 @@ def _save_job(
                     charged_chars=charged,
                     params_json=json.dumps(
                         {
-                            "preset_id": req.preset_id,
                             "colloquial": ctx.colloquial,
                             "paragraphs": response.stats.paragraphs,
                             "avg_changed_ratio": response.stats.avg_changed_ratio,
@@ -520,7 +519,7 @@ async def create_rewrite_job(
         style=ctx.style,
         strength=ctx.strength,
         original=req.text,
-        params_json=json.dumps({"preset_id": req.preset_id}, ensure_ascii=False),
+        params_json="{}",
         charged_chars=charged,
         progress_total=len(paragraphs),
         progress_completed=0,
@@ -574,7 +573,6 @@ def audit(
         raise HTTPException(status_code=400, detail="请输入需要验证的文本")
     rewrite_req = RewriteRequest(
         text=req.text,
-        preset_id=req.preset_id,
         style=req.style,
         lexicon_scope=req.lexicon_scope,
         mode="rule",
